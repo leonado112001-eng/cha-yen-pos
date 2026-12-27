@@ -404,11 +404,13 @@ let activeCat = "All";
 
 const shopInput = document.getElementById("shopNameInput");
 const savedShop = safeGetStorage(STORAGE_SHOP);
-if (savedShop) shopInput.value = savedShop;
-shopInput.addEventListener("input", () => {
-  safeSetStorage(STORAGE_SHOP, shopInput.value);
-  updateCartUI();
-});
+if (savedShop && shopInput) shopInput.value = savedShop;
+if (shopInput) {
+  shopInput.addEventListener("input", () => {
+    safeSetStorage(STORAGE_SHOP, shopInput.value);
+    updateCartUI();
+  });
+}
 
 function fmt(n) {
   return Number(n || 0).toLocaleString("en-US") + " Ks";
@@ -511,15 +513,14 @@ function updateCartUI() {
 
   const now = new Date().toLocaleString();
   const lines = [
-    (shopInput.value || "CHA YEN & THAI CUISINE").trim(),
+    ((shopInput && shopInput.value) || "CHA YEN & THAI CUISINE").trim(),
     now,
     "------------------------------",
     ...entries.map(e => `${e.name} x${e.qty} = ${fmt(e.sub)}`),
     "------------------------------",
     `TOTAL: ${fmt(grandTotal)}`
   ];
-  document.getElementById("receiptPreview").textContent = lines.join("
-");
+  document.getElementById("receiptPreview").textContent = lines.join("\n");
 }
 
 function getGrandTotal() {
